@@ -32,14 +32,30 @@ function escapeHtml(value) {
 
 function renderHighlights(container) {
   if (!container) return;
-  container.innerHTML = HIGHLIGHT_CARDS.map(
-    (card) => `
-      <div class="highlight-card">
+  const total = String(HIGHLIGHT_CARDS.length).padStart(2, '0');
+  const cellsHtml = HIGHLIGHT_CARDS.map(
+    (card, i) => `
+      <div class="about-pillar-cell${i === 0 ? ' is-active' : ''}" data-pillar-index="${i}" tabindex="0" role="button" aria-pressed="${i === 0 ? 'true' : 'false'}">
         <span class="hc-index">${escapeHtml(card.index)}</span>
         <h4>${escapeHtml(card.title)}</h4>
         <p>${escapeHtml(card.description)}</p>
       </div>`
   ).join('');
+
+  container.innerHTML = `
+    <div class="about-pillars-bar">
+      <span class="about-band-label">CORE PILLARS</span>
+      <div class="about-pillars-controls">
+        <span class="pillars-counter" id="pillarsCounter">01 / ${total}</span>
+        <button type="button" class="pillar-arrow-btn" id="pillarPrevBtn" aria-label="Previous pillar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </button>
+        <button type="button" class="pillar-arrow-btn" id="pillarNextBtn" aria-label="Next pillar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="about-pillars-grid">${cellsHtml}</div>`;
 }
 
 function renderSkills(container) {
@@ -87,36 +103,80 @@ function renderProjectLinks(project) {
 
 function renderProjects(container) {
   if (!container) return;
-  const featuredHtml = FEATURED_PROJECTS.map((project) => {
-    const detailsHtml = `
-      <div>
-        <div class="project-top">
-          <h3>${escapeHtml(project.title)}</h3>
-          <span class="project-type">${escapeHtml(project.type)}</span>
-        </div>
-        <div class="project-meta">
-          <div class="project-date">${escapeHtml(project.date)}</div>
-          <div class="project-stack">${escapeHtml(project.stack)}</div>
-        </div>
-        <p class="desc">${escapeHtml(project.description)}</p>
-        <div class="project-links">
-          ${renderProjectLinks(project)}
-        </div>
-      </div>`;
+  const total = String(FEATURED_PROJECTS.length).padStart(2, '0');
 
-    if (project.screenshot) {
-      return `
-        <div class="project-card reveal">
-          <div class="project-split">
-            ${detailsHtml}
-            <div class="project-screenshot">
-              <img src="${escapeHtml(project.screenshot.src)}" alt="${escapeHtml(project.screenshot.alt)}" loading="lazy">
-            </div>
+  const featuredHtml = FEATURED_PROJECTS.map((project, idx) => {
+    const num = String(idx + 1).padStart(2, '0');
+    const sideClass = idx % 2 === 0 ? 'poster-left' : 'poster-right';
+
+    const shots = project.screenshots?.length
+      ? project.screenshots
+      : project.screenshot
+        ? [project.screenshot]
+        : [];
+
+    let mediaHtml;
+    if (shots.length > 1) {
+      const slidesHtml = shots
+        .map(
+          (shot, sIdx) =>
+            `<img class="poster-gallery-slide${sIdx === 0 ? ' is-active' : ''}" src="${escapeHtml(shot.src)}" alt="${escapeHtml(shot.alt)}" loading="${sIdx === 0 ? 'eager' : 'lazy'}">`
+        )
+        .join('');
+      mediaHtml = `
+        <div class="project-screenshot has-gallery" data-gallery="true">
+          ${slidesHtml}
+          <div class="poster-gallery-controls">
+            <button type="button" class="pg-btn pg-prev" aria-label="Previous screenshot">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <span class="pg-count">01 / ${String(shots.length).padStart(2, '0')}</span>
+            <button type="button" class="pg-btn pg-next" aria-label="Next screenshot">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
           </div>
         </div>`;
+    } else if (shots.length === 1) {
+      mediaHtml = `<div class="project-screenshot">
+           <img src="${escapeHtml(shots[0].src)}" alt="${escapeHtml(shots[0].alt)}" loading="lazy">
+         </div>`;
+    } else {
+      mediaHtml = `<div class="project-poster-visual" aria-hidden="true">
+           <div class="ppv-badge">${escapeHtml(project.type)}</div>
+           <div class="ppv-title">${escapeHtml(project.title)}</div>
+           <div class="ppv-stack">${escapeHtml(project.stack)}</div>
+         </div>`;
     }
 
-    return `<div class="project-card reveal">${detailsHtml}</div>`;
+    return `
+      <article class="project-poster-row ${sideClass} reveal" data-project-index="${num}">
+        <div class="project-poster" role="button" tabindex="0" aria-expanded="false" aria-label="Toggle details for ${escapeHtml(project.title)}">
+          ${mediaHtml}
+          <div class="poster-meta-bar">
+            <span class="poster-index">${num} / ${total}</span>
+            <span class="project-type">${escapeHtml(project.type)}</span>
+          </div>
+          <h3>${escapeHtml(project.title)}</h3>
+          <div class="poster-hint">
+            <span>Details</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </div>
+        </div>
+
+        <div class="project-drawer">
+          <div class="project-drawer-inner">
+            <div class="drawer-kicker">Project ${num} · Overview</div>
+            <div class="project-meta">
+              <div class="project-date">${escapeHtml(project.date)}</div>
+              <div class="project-stack">${escapeHtml(project.stack)}</div>
+            </div>
+            <p class="desc">${escapeHtml(project.description)}</p>
+            <div class="project-links">
+              ${renderProjectLinks(project)}
+            </div>
+          </div>
+        </div>
+      </article>`;
   }).join('');
 
   const miniHtml = MORE_PROJECTS.map(
@@ -127,18 +187,27 @@ function renderProjects(container) {
       </div>`
   ).join('');
 
+  const moreBlockHtml = MORE_PROJECTS.length
+    ? `<div class="more-projects-card reveal">
+         <div class="more-label">More on GitHub</div>
+         ${miniHtml}
+         <div style="margin-top:12px;">
+           <a href="https://github.com/MrHarsh-tech" target="_blank" rel="noopener" class="project-link">
+             ${GITHUB_ICON}
+             View All on GitHub
+           </a>
+         </div>
+       </div>`
+    : `<div class="projects-more-cta reveal">
+         <a href="https://github.com/MrHarsh-tech" target="_blank" rel="noopener" class="project-link">
+           ${GITHUB_ICON}
+           View All on GitHub
+         </a>
+       </div>`;
+
   container.innerHTML = `
     ${featuredHtml}
-    <div class="more-projects-card reveal">
-      <div class="more-label">More on GitHub</div>
-      ${miniHtml}
-      <div style="margin-top:12px;">
-        <a href="https://github.com/MrHarsh-tech" target="_blank" rel="noopener" class="project-link">
-          ${GITHUB_ICON}
-          View All on GitHub
-        </a>
-      </div>
-    </div>`;
+    ${moreBlockHtml}`;
 }
 
 function renderExperience(container) {
