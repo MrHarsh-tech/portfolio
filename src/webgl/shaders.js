@@ -88,8 +88,10 @@ export const LENSING_FRAGMENT_SHADER = `
     vec2 warped = vec2(p.x * (0.58 + 0.42 * smoothstep(0.0, 0.55, abs(p.y))), p.y * 1.18);
     float rWarp = length(warped);
 
-    float swirl = fbm(vec2(angle * 2.5 - uTime * 0.22, rWarp * 10.0 - uTime * 0.15));
-    float wisps = fbm(vec2(angle * 5.0 + uTime * 0.18, rWarp * 18.0));
+    float a1 = angle - uTime * 0.14 + rWarp * 2.2;
+    float a2 = angle + uTime * 0.11 - rWarp * 3.1;
+    float swirl = fbm(vec2(cos(a1) * 2.2 + rWarp * 6.0, sin(a1) * 2.2 - uTime * 0.15));
+    float wisps = fbm(vec2(cos(a2) * 3.8 + rWarp * 8.5, sin(a2) * 3.8 + uTime * 0.12));
 
     float haloBand = exp(-abs(rWarp - 0.265) * 11.0);
     float outerHalo = exp(-max(rWarp - 0.22, 0.0) * 5.2) * (0.45 + 0.55 * swirl);
@@ -114,7 +116,8 @@ export const DISK_FRAGMENT_SHADER = `
     float angle = atan(vUv.y, vUv.x);
     float speed = uTime * (0.85 / (r + 0.15));
     float n1 = fbm(vec2(cos(angle + speed) * 2.4 + r * 6.0, sin(angle + speed) * 2.4 - uTime * 0.12));
-    float n2 = fbm(vec2(angle * 3.0 - speed * 1.2, r * 14.0));
+    float a2 = angle + speed * 0.9 + r * 3.5;
+    float n2 = fbm(vec2(cos(a2) * 3.6 + r * 8.0, sin(a2) * 3.6 - r * 5.0));
 
     float innerMask = smoothstep(0.22, 0.285, r);
     float outerMask = smoothstep(0.98, 0.36, r);

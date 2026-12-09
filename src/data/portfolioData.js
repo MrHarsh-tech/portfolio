@@ -67,6 +67,24 @@ export const FEATURED_PROJECTS = [
     type: 'Full-Stack',
     date: 'Nov 2026',
     stack: 'Next.js · React · TypeScript · Supabase · PostgreSQL',
+    screenshots: [
+      {
+        src: 'assets/Beyond-the-Rumour-mill-1.png',
+        alt: 'Beyond the Rumour Mill — evidence-based placement prep landing page'
+      },
+      {
+        src: 'assets/Beyond-the-Rumour-mill-2.png',
+        alt: 'Beyond the Rumour Mill — hostel rumour verification cards'
+      },
+      {
+        src: 'assets/Beyond-the-Rumour-mill-3.png',
+        alt: 'Beyond the Rumour Mill — company prep brief and verified experiences'
+      },
+      {
+        src: 'assets/Beyond-the-Rumour-mill-4.png',
+        alt: 'Beyond the Rumour Mill — company drive selector'
+      }
+    ],
     description:
       'A personalized placement preparation engine that analyses verified interview experiences and company placement requirements to identify relevant topics and generate structured, drive-oriented study plans for students. Formulated topic-ranking and weekly scheduling logic that prioritizes the top 12 preparation topics by experience frequency and recency, distributes them across remaining preparation weeks, and saves plans through an atomic Supabase database operation. Built student workflows including interactive checklists, progress tracking, onboarding, profile management, and a Markdown export route using Next.js Server Actions, Route Handlers, and PostgreSQL.',
     // TODO: Update with exact Beyond the Rumour Mill Live Demo and GitHub repository URLs
@@ -90,10 +108,32 @@ export const FEATURED_PROJECTS = [
     type: 'Full-Stack',
     date: 'May 2026',
     stack: 'React.js · Tailwind CSS · Node.js · Express.js · MongoDB',
-    screenshot: {
-      src: 'assets/taskarena.jpg',
-      alt: 'Task Arena — gamified educational platform dashboard'
-    },
+    screenshots: [
+      {
+        src: 'assets/TaskArena-1.png',
+        alt: 'Task Arena — landing page'
+      },
+      {
+        src: 'assets/TaskArena-5.png',
+        alt: 'Task Arena — student analytics dashboard and score trend'
+      },
+      {
+        src: 'assets/TaskArena-3.png',
+        alt: 'Task Arena — available challenges grid'
+      },
+      {
+        src: 'assets/TaskArena-4.png',
+        alt: 'Task Arena — global leaderboard'
+      },
+      {
+        src: 'assets/TaskArena-6.png',
+        alt: 'Task Arena — category mastery and recent attempts'
+      },
+      {
+        src: 'assets/TaskArena-2.png',
+        alt: 'Task Arena — platform features overview'
+      }
+    ],
     description:
       'A gamified educational platform designed to improve student engagement, motivation, and long-term learning retention through interactive challenges, learning paths, and progress-tracking features. Engineered a separate React.js frontend and a Node.js/Express.js backend connected via REST APIs using an MVC-based architecture, with secure persistent user sessions through JWT authentication and reliable MongoDB-backed data storage.',
     liveUrl: 'https://taskarena-do2h.onrender.com/',
@@ -114,12 +154,7 @@ export const FEATURED_PROJECTS = [
   }
 ];
 
-export const MORE_PROJECTS = [
-  {
-    name: 'Modern AutoMobiles',
-    stack: 'HTML · CSS · JavaScript — a vehicle showcase site'
-  }
-];
+export const MORE_PROJECTS = [];
 
 export const EXPERIENCES = [
   {

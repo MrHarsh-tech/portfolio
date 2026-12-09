@@ -79,7 +79,8 @@ export function initInteractions() {
   }
 
   // Stagger delays
-  document.querySelectorAll('.skill-category.reveal').forEach((card, i) => {
+  const skillCards = Array.from(document.querySelectorAll('.skill-category.reveal'));
+  skillCards.forEach((card, i) => {
     card.style.transitionDelay = `${i * 0.08}s`;
   });
   document.querySelectorAll('.cert-card.reveal').forEach((card, i) => {
@@ -88,7 +89,7 @@ export function initInteractions() {
 
   // Subtle cursor spotlight on glass cards
   const cardSelector =
-    '.highlight-card, .skill-category, .project-card, .exp-card, .cert-card, .edu-card, .social-icon-btn, .contact-form-card, .about-profile-card';
+    '.about-editorial, .about-portrait-card, .about-pillar-cell, .skill-category, .project-poster, .project-drawer, .exp-card, .cert-card, .edu-card, .social-icon-btn, .contact-form-card';
   document.querySelectorAll(cardSelector).forEach((card) => {
     card.addEventListener(
       'pointermove',
@@ -101,8 +102,362 @@ export function initInteractions() {
     );
   });
 
+  // Editorial About section interactive process rows & pillar stepper
+  initAboutEditorial();
+
+  // 3D parallax & curved-grid hover motion for skill cards (preserves colors)
+  initSkillsGridMotion(skillCards);
+
+  // Alternating poster-to-empty-side reveal for Projects
+  initProjectPosterReveal();
+  initPosterGalleries();
+
+  // Page-sheet curtain transition into the final Contact ("Let's talk") section
+  initContactPageTransition();
+
   // In-page Web3Forms AJAX submission
   initContactForm();
+}
+
+function initAboutEditorial() {
+  const cells = Array.from(document.querySelectorAll('.about-pillar-cell'));
+  const counterEl = document.getElementById('pillarsCounter');
+  const prevBtn = document.getElementById('pillarPrevBtn');
+  const nextBtn = document.getElementById('pillarNextBtn');
+  if (!cells.length) return;
+
+  let activeIdx = 0;
+  const totalStr = String(cells.length).padStart(2, '0');
+
+  function setActivePillar(idx) {
+    activeIdx = ((idx % cells.length) + cells.length) % cells.length;
+    cells.forEach((cell, i) => {
+      const active = i === activeIdx;
+      cell.classList.toggle('is-active', active);
+      cell.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    if (counterEl) {
+      counterEl.textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${totalStr}`;
+    }
+  }
+
+  cells.forEach((cell, i) => {
+    cell.addEventListener('click', () => setActivePillar(i));
+    cell.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        setActivePillar(i);
+      }
+    });
+  });
+
+  if (prevBtn) prevBtn.addEventListener('click', () => setActivePillar(activeIdx - 1));
+  if (nextBtn) nextBtn.addEventListener('click', () => setActivePillar(activeIdx + 1));
+}
+
+function clamp(value, min, max) {
+  return Math.min(Math.max(value, min), max);
+}
+
+function lerp(current, target, factor) {
+  return current + (target - current) * factor;
+}
+
+function initSkillsGridMotion(cards) {
+  const stage = document.getElementById('skillsStage');
+  const grid = document.getElementById('skillsGrid');
+  if (!stage || !grid || !cards.length) return;
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const supportsHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (prefersReduced || !supportsHover) return;
+
+  // Enable 3D transform control once each card's scroll-reveal settles
+  cards.forEach((card, index) => {
+    const activateTilt = () => {
+      card.style.transitionDelay = '';
+      card.classList.add('tilt-ready');
+    };
+    const delayMs = index * 80 + 750;
+    const obs = new MutationObserver(() => {
+      if (card.classList.contains('visible')) {
+        obs.disconnect();
+        window.setTimeout(activateTilt, delayMs);
+      }
+    });
+    if (card.classList.contains('visible')) {
+      window.setTimeout(activateTilt, delayMs);
+    } else {
+      obs.observe(card, { attributes: true, attributeFilter: ['class'] });
+    }
+  });
+
+  const gridState = {
+    tx: 0, ty: 0, rx: 0, ry: 0,
+    targetTx: 0, targetTy: 0, targetRx: 0, targetRy: 0
+  };
+  const cardStates = cards.map(() => ({
+    tx: 0, ty: 0, tz: 0, rx: 0, ry: 0, scale: 1,
+    targetTx: 0, targetTy: 0, targetTz: 0, targetRx: 0, targetRy: 0, targetScale: 1
+  }));
+
+  let rafId = 0;
+  let isPointerInside = false;
+
+  function applyTransforms() {
+    grid.style.setProperty('--grid-tx', `${gridState.tx.toFixed(2)}px`);
+    grid.style.setProperty('--grid-ty', `${gridState.ty.toFixed(2)}px`);
+    grid.style.setProperty('--grid-rx', `${gridState.rx.toFixed(2)}deg`);
+    grid.style.setProperty('--grid-ry', `${gridState.ry.toFixed(2)}deg`);
+
+    cards.forEach((card, i) => {
+      const s = cardStates[i];
+      card.style.setProperty('--card-tx', `${s.tx.toFixed(2)}px`);
+      card.style.setProperty('--card-ty', `${s.ty.toFixed(2)}px`);
+      card.style.setProperty('--card-tz', `${s.tz.toFixed(2)}px`);
+      card.style.setProperty('--card-rx', `${s.rx.toFixed(2)}deg`);
+      card.style.setProperty('--card-ry', `${s.ry.toFixed(2)}deg`);
+      card.style.setProperty('--card-scale', s.scale.toFixed(4));
+    });
+  }
+
+  function tick() {
+    const ease = 0.11;
+    let settled = !isPointerInside;
+
+    const step = (obj, keys) => {
+      for (const k of keys) {
+        const targetKey = `target${k[0].toUpperCase()}${k.slice(1)}`;
+        obj[k] = lerp(obj[k], obj[targetKey], ease);
+        if (Math.abs(obj[k] - obj[targetKey]) > 0.005) {
+          settled = false;
+        } else {
+          obj[k] = obj[targetKey];
+        }
+      }
+    };
+
+    step(gridState, ['tx', 'ty', 'rx', 'ry']);
+    cardStates.forEach((s) => step(s, ['tx', 'ty', 'tz', 'rx', 'ry', 'scale']));
+    applyTransforms();
+
+    if (settled) {
+      rafId = 0;
+      return;
+    }
+    rafId = window.requestAnimationFrame(tick);
+  }
+
+  function ensureRunning() {
+    if (!rafId) {
+      rafId = window.requestAnimationFrame(tick);
+    }
+  }
+
+  stage.addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      isPointerInside = true;
+
+      const stageRect = stage.getBoundingClientRect();
+      if (!stageRect.width || !stageRect.height) return;
+
+      const px = e.clientX - stageRect.left;
+      const py = e.clientY - stageRect.top;
+      const nx = clamp((px / stageRect.width) * 2 - 1, -1, 1);
+      const ny = clamp((py / stageRect.height) * 2 - 1, -1, 1);
+
+      gridState.targetTx = -nx * 20;
+      gridState.targetTy = -ny * 14;
+      gridState.targetRx = ny * 4.8;
+      gridState.targetRy = -nx * 6.0;
+
+      const hoveredCard = e.target instanceof Element ? e.target.closest('.skill-category') : null;
+
+      cards.forEach((card, i) => {
+        const s = cardStates[i];
+        const centerX = card.offsetLeft + card.offsetWidth * 0.5;
+        const centerY = card.offsetTop + card.offsetHeight * 0.5;
+        const dx = px - centerX;
+        const dy = py - centerY;
+        const cx = clamp(dx / Math.max(card.offsetWidth * 0.5, 1), -1, 1);
+        const cy = clamp(dy / Math.max(card.offsetHeight * 0.5, 1), -1, 1);
+
+        if (card === hoveredCard) {
+          card.style.zIndex = '2';
+          s.targetRx = -cy * 13.0;
+          s.targetRy = cx * 15.0;
+          s.targetTx = cx * 8;
+          s.targetTy = cy * 6 - 6;
+          s.targetTz = 32;
+          s.targetScale = 1.045;
+        } else {
+          card.style.zIndex = '';
+          const dist = Math.hypot(dx, dy);
+          const falloff = Math.max(0.25, 1 - dist / Math.max(stageRect.width * 0.9, 1));
+          const pushX = dist > 1 ? -(dx / dist) * 6 * falloff : 0;
+          const pushY = dist > 1 ? -(dy / dist) * 5 * falloff : 0;
+
+          s.targetRx = -cy * 6.4 * falloff;
+          s.targetRy = cx * 7.2 * falloff;
+          s.targetTx = pushX;
+          s.targetTy = pushY;
+          s.targetTz = -10 * falloff;
+          s.targetScale = hoveredCard ? 0.98 : 0.99;
+        }
+      });
+
+      ensureRunning();
+    },
+    { passive: true }
+  );
+
+  stage.addEventListener('pointerleave', () => {
+    isPointerInside = false;
+    gridState.targetTx = 0;
+    gridState.targetTy = 0;
+    gridState.targetRx = 0;
+    gridState.targetRy = 0;
+
+    cards.forEach((card, i) => {
+      card.style.zIndex = '';
+      const s = cardStates[i];
+      s.targetTx = 0;
+      s.targetTy = 0;
+      s.targetTz = 0;
+      s.targetRx = 0;
+      s.targetRy = 0;
+      s.targetScale = 1;
+    });
+
+    ensureRunning();
+  });
+}
+
+function initProjectPosterReveal() {
+  const rows = Array.from(document.querySelectorAll('.project-poster-row'));
+  if (!rows.length) return;
+
+  const setOpenState = (row, open) => {
+    row.classList.toggle('is-open', open);
+    const trigger = row.querySelector('.project-poster');
+    if (trigger) trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    rows.forEach((row) => setOpenState(row, true));
+    return;
+  }
+
+  // Click / keyboard toggle lets user manually pin or collapse any project drawer
+  rows.forEach((row) => {
+    const trigger = row.querySelector('.project-poster');
+    if (!trigger) return;
+    const toggle = () => {
+      const next = !row.classList.contains('is-open');
+      row.dataset.pinned = next ? 'true' : 'false';
+      setOpenState(row, next);
+    };
+    trigger.addEventListener('click', toggle);
+    trigger.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggle();
+      }
+    });
+  });
+
+  // Automatically unfold onto the opposite empty side when scrolled into view
+  const posterObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        const row = entry.target;
+        if (row.dataset.pinned === 'true') return;
+        setOpenState(row, entry.isIntersecting);
+      });
+    },
+    { threshold: 0.25, rootMargin: '-14% 0px -14% 0px' }
+  );
+
+  rows.forEach((row) => posterObserver.observe(row));
+}
+
+function initPosterGalleries() {
+  document.querySelectorAll('.project-screenshot[data-gallery="true"]').forEach((gallery) => {
+    const slides = Array.from(gallery.querySelectorAll('.poster-gallery-slide'));
+    const countEl = gallery.querySelector('.pg-count');
+    const prevBtn = gallery.querySelector('.pg-prev');
+    const nextBtn = gallery.querySelector('.pg-next');
+    if (slides.length < 2) return;
+
+    let active = 0;
+    const total = String(slides.length).padStart(2, '0');
+
+    function show(idx) {
+      active = ((idx % slides.length) + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('is-active', i === active));
+      if (countEl) countEl.textContent = `${String(active + 1).padStart(2, '0')} / ${total}`;
+    }
+
+    [prevBtn, nextBtn].forEach((btn, dirIdx) => {
+      if (!btn) return;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        show(active + (dirIdx === 0 ? -1 : 1));
+      });
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
+      });
+    });
+  });
+}
+
+function initContactPageTransition() {
+  const mainEl = document.querySelector('main');
+  const contactEl = document.getElementById('contact');
+  if (!mainEl || !contactEl) return;
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    contactEl.style.setProperty('--contact-p', '1');
+    return;
+  }
+
+  function update() {
+    const vh = window.innerHeight || 1;
+    const rect = contactEl.getBoundingClientRect();
+    const raw = (vh - rect.top) / Math.max(vh, 1);
+    const p = clamp(raw, 0, 1);
+    const eased = p * p * (3 - 2 * p);
+
+    contactEl.style.setProperty('--contact-p', eased.toFixed(4));
+
+    if (p <= 0) {
+      mainEl.style.transform = '';
+      mainEl.style.opacity = '';
+    } else {
+      const lagY = eased * Math.min(vh * 0.28, 260);
+      const scale = 1 - eased * 0.055;
+      const opacity = 1 - eased * 0.72;
+      mainEl.style.transform = `translate3d(0, ${lagY.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+      mainEl.style.opacity = opacity.toFixed(3);
+    }
+  }
+
+  document.querySelectorAll('a[href="#contact"]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const targetTop = Math.max(0, window.scrollY + contactEl.getBoundingClientRect().top);
+      window.scrollTo({ top: targetTop, behavior: 'smooth' });
+      if (window.location.hash !== '#contact') {
+        history.pushState(null, '', '#contact');
+      }
+    });
+  });
+
+  update();
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update, { passive: true });
 }
 
 function initContactForm() {
