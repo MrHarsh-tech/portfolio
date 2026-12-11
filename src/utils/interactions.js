@@ -9,6 +9,9 @@ export function initInteractions() {
   const scrollTopBtn = document.getElementById('scrollTop');
   const scrollProgressEl = document.getElementById('scrollProgress');
 
+  // Hero typewriter animation
+  initHeroTypewriter();
+
   function updateScrollUi() {
     const scrollY = window.scrollY;
     if (navbar) navbar.classList.toggle('scrolled', scrollY > 50);
@@ -121,13 +124,9 @@ export function initInteractions() {
 
 function initAboutEditorial() {
   const cells = Array.from(document.querySelectorAll('.about-pillar-cell'));
-  const counterEl = document.getElementById('pillarsCounter');
-  const prevBtn = document.getElementById('pillarPrevBtn');
-  const nextBtn = document.getElementById('pillarNextBtn');
   if (!cells.length) return;
 
   let activeIdx = 0;
-  const totalStr = String(cells.length).padStart(2, '0');
 
   function setActivePillar(idx) {
     activeIdx = ((idx % cells.length) + cells.length) % cells.length;
@@ -136,9 +135,6 @@ function initAboutEditorial() {
       cell.classList.toggle('is-active', active);
       cell.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
-    if (counterEl) {
-      counterEl.textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${totalStr}`;
-    }
   }
 
   cells.forEach((cell, i) => {
@@ -150,9 +146,6 @@ function initAboutEditorial() {
       }
     });
   });
-
-  if (prevBtn) prevBtn.addEventListener('click', () => setActivePillar(activeIdx - 1));
-  if (nextBtn) nextBtn.addEventListener('click', () => setActivePillar(activeIdx + 1));
 }
 
 function clamp(value, min, max) {
@@ -503,4 +496,175 @@ function initContactForm() {
       submitBtn.innerHTML = defaultBtnHtml;
     }
   });
+}
+
+/**
+ * Hero heading typewriter animation.
+ * Types "Hi, I'm" then "Harsh Yadav" character by character,
+ * pauses, then loops.
+ */
+function initHeroTypewriter() {
+  const heading = document.getElementById('heroHeading');
+  const line1 = document.getElementById('heroLine1');
+  const line2 = document.getElementById('heroLine2');
+
+  if (!heading || !line1 || !line2) return;
+
+  // Respect reduced motion preference
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    line1.textContent = "Hi, I\u2019m";
+    line2.textContent = "Harsh Yadav";
+    return;
+  }
+
+  const line1Text = "Hi, I\u2019m".split('');
+  const line2Text = "Harsh Yadav".split('');
+
+  let timeoutId = null;
+  let i = 0;
+  let j = 0;
+  let typingLine1 = true;
+
+  function clearTypewriter() {
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+      timeoutId = null;
+    }
+    line1.innerHTML = '';
+    line2.innerHTML = '';
+    i = 0;
+    j = 0;
+    typingLine1 = true;
+  }
+
+  function typeChar() {
+    if (typingLine1) {
+      if (i < line1Text.length) {
+        const span = document.createElement('span');
+        span.className = 'char';
+        span.setAttribute('aria-hidden', 'true');
+        span.textContent = line1Text[i];
+        line1.appendChild(span);
+        i++;
+        timeoutId = setTimeout(typeChar, 80);
+      } else {
+        typingLine1 = false;
+        timeoutId = setTimeout(typeChar, 80);
+      }
+    } else {
+      if (j < line2Text.length) {
+        const span = document.createElement('span');
+        span.className = 'char';
+        span.setAttribute('aria-hidden', 'true');
+        span.textContent = line2Text[j];
+        line2.appendChild(span);
+        j++;
+        timeoutId = setTimeout(typeChar, 80);
+      } else {
+        // Both lines complete - wait 2500ms then restart
+        timeoutId = setTimeout(() => {
+          clearTypewriter();
+          typeChar();
+        }, 2500);
+      }
+    }
+  }
+
+  // Start the animation
+  typeChar();
+}
+
+/**
+ * Theme toggle: Dark Mode (default) <-> Light Mode with CloudSky
+ * Persists preference in localStorage
+ */
+export function initThemeToggle(cloudSky, blackHole, shootingStar) {
+  const toggleBtn = document.getElementById('themeToggle');
+  if (!toggleBtn) return;
+
+  const html = document.documentElement;
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+  // Read saved theme or default to dark
+  let currentTheme = 'dark';
+  try {
+    const saved = localStorage.getItem('portfolio-theme');
+    if (saved === 'light' || saved === 'dark') {
+      currentTheme = saved;
+    }
+  } catch (e) {}
+
+  // Apply initial theme
+  function applyTheme(theme) {
+    if (theme === 'light') {
+      html.setAttribute('data-theme', 'light');
+      toggleBtn.setAttribute('aria-pressed', 'true');
+      toggleBtn.setAttribute('aria-label', 'Switch to dark mode');
+      toggleBtn.title = 'Switch to dark mode';
+    } else {
+      html.removeAttribute('data-theme');
+      toggleBtn.setAttribute('aria-pressed', 'false');
+      toggleBtn.setAttribute('aria-label', 'Switch to light mode');
+      toggleBtn.title = 'Switch to light mode';
+    }
+    currentTheme = theme;
+    try {
+      localStorage.setItem('portfolio-theme', theme);
+    } catch (e) {}
+
+    // Update Velour Bolster button
+    const velourBtn = window.__velourBtn;
+    if (velourBtn && typeof velourBtn.update === 'function') {
+      velourBtn.update({
+        text: theme === 'light' ? 'DARK' : 'LIGHT',
+        fabric: theme === 'light' ? '#123354' : '#2C2E3B',
+        textColor: theme === 'light' ? '#E8F1FA' : '#F4F4F5'
+      });
+    }
+  }
+
+  // Initialize
+  applyTheme(currentTheme);
+
+  // Toggle on click
+  toggleBtn.addEventListener('click', () => {
+    const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    applyTheme(nextTheme);
+    updateBackgrounds(nextTheme);
+  });
+
+  // Sync CloudSky and space backgrounds
+  function updateBackgrounds(theme) {
+    const isLight = theme === 'light';
+
+    // CloudSky: active only in light mode
+    if (cloudSky && typeof cloudSky.setActive === 'function') {
+      cloudSky.setActive(isLight);
+    }
+
+    // Black hole & shooting star: pause/hide in light mode via CSS
+    // (CSS handles display:none, but we can also pause their render loops if they expose controllers)
+    // If controllers have pause/resume methods, call them here:
+    if (blackHole && typeof blackHole.setPaused === 'function') {
+      blackHole.setPaused(isLight);
+    }
+    if (shootingStar && typeof shootingStar.setPaused === 'function') {
+      shootingStar.setPaused(isLight);
+    }
+  }
+
+  // Listen for system theme changes (only if user hasn't set a preference)
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  mq.addEventListener('change', (e) => {
+    try {
+      const saved = localStorage.getItem('portfolio-theme');
+      if (!saved) {
+        applyTheme(e.matches ? 'dark' : 'light');
+        updateBackgrounds(e.matches ? 'dark' : 'light');
+      }
+    } catch (err) {}
+  });
+
+  // Initial background sync
+  updateBackgrounds(currentTheme);
 }

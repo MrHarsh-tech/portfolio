@@ -159,28 +159,44 @@ export const MORE_PROJECTS = [];
 export const EXPERIENCES = [
   {
     title: 'Full-Stack Web Development — Virtual Internship',
-    date: 'Sep 2026 – Present',
+    date: 'Sep 2026 – Oct 2026',
     org: 'CodSoft',
-    descriptionHtml:
-      'Built three full-stack web applications with Next.js (App Router), Prisma ORM, NextAuth.js, Zod, and Tailwind CSS: <strong>JobConnect</strong> (job portal with role-based candidate/recruiter workflows and application-pipeline tracking), a restaurant ordering and table-management platform (with live order tracking and automated table-status sync), and <strong>EduManage</strong> (school ERP with role-based dashboards for admins, teachers, and students). Designed relational database schemas and role-based authentication/authorization for each application, shipping all three to production build with zero compilation errors.'
+    descriptionHtml: `
+      <strong>Built three full-stack web applications</strong> with Next.js (App Router), Prisma ORM, NextAuth.js, Zod, and Tailwind CSS:
+      <span style="display:block; margin-top: 8px; padding-left: 14px; text-indent: -10px;">• <strong>JobConnect</strong> — Job portal with role-based candidate/recruiter workflows and application-pipeline tracking</span>
+      <span style="display:block; margin-top: 4px; padding-left: 14px; text-indent: -10px;">• <strong>Restaurant Ordering &amp; Table Management</strong> — Live order tracking and automated table-status synchronization</span>
+      <span style="display:block; margin-top: 4px; padding-left: 14px; text-indent: -10px;">• <strong>EduManage</strong> — School ERP with role-based dashboards for admins, teachers, and students</span>
+      <span style="display:block; margin-top: 8px;">Designed relational database schemas and role-based authentication/authorization for each application, shipping all three to a <strong>production build with zero compilation errors</strong>.</span>
+    `
   },
   {
-    title: 'Data Structures Fundamentals: Basics to Applications — Training',
+    title: 'Data Structures & Algorithms — Certified Training',
     date: 'Jul 2026 – Aug 2026',
     org: 'Lovely Professional University',
     orgLink: {
       label: 'Certificate of Merit',
       url: 'https://drive.google.com/file/d/1n4EEzKniA0Xp9iUdvaWaa07a_RZWmwY4/view?usp=sharing'
     },
-    descriptionHtml:
-      'Acquired foundational knowledge of data structures and algorithms through a mentor-guided skill-development course covering core concepts and their practical applications in software development. Solved problems under instructor guidance reinforcing arrays, linked lists, queues, and hash maps, and completed the course with the Smart Parking Management System project to earn a Certificate of Merit.'
+    descriptionHtml: `
+      Mentor-guided skill-development course covering core data structures and their practical applications in software development:
+      <span style="display:block; margin-top: 8px; padding-left: 14px; text-indent: -10px;">• Reinforced core data structures — arrays, linked lists, queues, and hash maps — through instructor-guided problem solving</span>
+      <span style="display:block; margin-top: 4px; padding-left: 14px; text-indent: -10px;">• <strong>Capstone Project:</strong> <a href="https://github.com/MrHarsh-tech/Smart-Parking-Management-System" target="_blank" rel="noopener">Smart Parking Management System</a> — Java desktop application implementing all four data structures for slot allocation, waiting-queue management, vehicle search, and history tracking</span>
+      <span style="display:block; margin-top: 8px;">Awarded <strong>Certificate of Merit (Grade A)</strong> upon project completion.</span>
+    `
   },
   {
-    title: 'CyberSmart Awareness CSR — Training',
+    title: 'CyberSmart Awareness Trainer (CSR Initiative)',
     date: 'Jul 2025 – Aug 2025',
     org: 'WNS Cares Foundation',
-    descriptionHtml:
-      'Trained 40+ community members across five WNS Cybersmart modules — social media safety, cyberbullying, financial security, public internet safety, and cyber grooming — through in-person sessions with live Q&A and hands-on demos of password security, two-factor authentication, and phishing detection. Outcomes were documented through geo-tagged field photos and an Excel-based certification log for CSR reporting.'
+    descriptionHtml: `
+      <strong>Trained 40+ community members</strong> across five WNS Cybersmart modules:
+      <span style="display:block; margin-top: 8px; padding-left: 14px; text-indent: -10px;">• Social media safety &amp; privacy</span>
+      <span style="display:block; margin-top: 4px; padding-left: 14px; text-indent: -10px;">• Cyberbullying awareness &amp; response</span>
+      <span style="display:block; margin-top: 4px; padding-left: 14px; text-indent: -10px;">• Financial security &amp; digital safety</span>
+      <span style="display:block; margin-top: 4px; padding-left: 14px; text-indent: -10px;">• Public internet safety</span>
+      <span style="display:block; margin-top: 4px; padding-left: 14px; text-indent: -10px;">• Cyber grooming awareness</span>
+      <span style="display:block; margin-top: 8px;">Delivered in-person sessions with live Q&amp;A and hands-on demos covering password security, two-factor authentication, and phishing detection, documenting outcomes via geo-tagged field photos and an Excel-based certification log for CSR reporting.</span>
+    `
   }
 ];
 
