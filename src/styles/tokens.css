@@ -11,9 +11,9 @@
   --bg-glass: rgba(255, 255, 255, 0.028);
   --border-glass: rgba(255, 255, 255, 0.08);
   --border-hover: rgba(255, 255, 255, 0.18);
-  --text-primary: #f4f4f5;
+  --text-primary: #ffffff;
   --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
+  --text-muted: #a1a1aa;
   --accent: #6366f1;
   --accent-light: #a5b4fc;
   --accent-glow: rgba(99, 102, 241, 0.14);
@@ -132,4 +132,73 @@ img { max-width: 100%; display: block; }
 @keyframes blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .terminal-prompt .cursor-blink { animation: none; }
+}
+
+/* ===== CLOUDSKY CANVAS (Light Mode) ===== */
+#cloudsky-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: none;
+}
+
+/* ===== LIGHT MODE OVERRIDES ===== */
+html[data-theme="light"] {
+  --bg-primary: #b4d2f0;
+  --bg-secondary: rgba(255, 255, 255, 0.85);
+  --bg-glass: rgba(255, 255, 255, 0.85);
+  --bg-card: rgba(255, 255, 255, 0.85);
+  --bg-card-hover: rgba(255, 255, 255, 0.94);
+  --border-glass: rgba(255, 255, 255, 0.65);
+  --border-hover: rgba(255, 255, 255, 0.92);
+  --text-primary: #0A2540;
+  --text-secondary: #3D5A73;
+  --text-muted: #3D5A73;
+  --accent: #FF8A00;
+  --accent-light: #1E6BFF;
+  --accent-glow: rgba(255, 138, 0, 0.16);
+  --accent-glow-strong: rgba(255, 138, 0, 0.32);
+  --gradient-text: linear-gradient(180deg, #0A2540 0%, #3D5A73 100%);
+}
+
+/* Light Mode: Links & Focus */
+html[data-theme="light"] a {
+  color: #FF8A00;
+}
+html[data-theme="light"] a:hover {
+  color: #E07400;
+}
+
+/* Light Mode: Show CloudSky, hide dark space backgrounds */
+html[data-theme="light"] #cloudsky-canvas {
+  display: block;
+}
+html[data-theme="light"] #blackhole-canvas,
+html[data-theme="light"] #shooting-star-canvas,
+html[data-theme="light"] .bg-grid,
+html[data-theme="light"] .bg-gradient-orb {
+  display: none;
+}
+html[data-theme="light"] .bg-noise {
+  opacity: 0.015;
+}
+html[data-theme="light"] .hero::before {
+  background: none;
+}
+
+/* Light Mode: .serif-italic gradient override for readability over white clouds */
+html[data-theme="light"] .serif-italic {
+  background: linear-gradient(180deg, #0A2540 0%, #3D5A73 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Light Mode: Selection colors */
+html[data-theme="light"] ::selection {
+  background: #0A2540;
+  color: #EBF4FF;
 }
